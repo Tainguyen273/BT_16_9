@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/main}">
+<body>
+	<section layout:fragment="content">
+
+		<div class="d-flex justify-content-between align-items-center mb-3">
+			<h1 class="h4 m-0">Chi tiết User</h1>
+			<div>
+				<a class="btn btn-outline-primary" th:href="@{|/admin/users/edit/${user.userId}|}">Sửa</a>
+				<a class="btn btn-outline-secondary" th:href="@{/admin/users}">Quay lại</a>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-md-4">
+				<div class="card">
+					<div class="card-body text-center">
+						<img th:if="${user.avatar != null and !#strings.isEmpty(user.avatar)}"
+						     th:src="@{|/uploads/${user.avatar}|}" alt="avatar" class="rounded-circle mb-3" 
+						     style="width:120px;height:120px;object-fit:cover">
+						<div th:if="${user.avatar == null or #strings.isEmpty(user.avatar)}" 
+						     class="bg-secondary rounded-circle d-flex align-items-center justify-content-center text-white mb-3 mx-auto" 
+						     style="width:120px;height:120px;">
+							<i class="fas fa-user fa-3x"></i>
+						</div>
+						<h5 th:text="${user.fullname}">Full Name</h5>
+						<p class="text-muted" th:text="${user.username}">username</p>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-8">
+				<div class="card">
+					<div class="card-header">
+						<h5 class="mb-0">Thông tin chi tiết</h5>
+					</div>
+					<div class="card-body">
+						<table class="table table-borderless">
+							<tr>
+								<td class="fw-bold" style="width: 150px;">User ID:</td>
+								<td th:text="${user.userId}">1</td>
+							</tr>
+							<tr>
+								<td class="fw-bold">Username:</td>
+								<td th:text="${user.username}">username</td>
+							</tr>
+							<tr>
+								<td class="fw-bold">Email:</td>
+								<td th:text="${user.email}">email@example.com</td>
+							</tr>
+							<tr>
+								<td class="fw-bold">Họ tên:</td>
+								<td th:text="${user.fullname}">Full Name</td>
+							</tr>
+							<tr>
+								<td class="fw-bold">Số điện thoại:</td>
+								<td th:text="${user.phone}">Phone</td>
+							</tr>
+							<tr>
+								<td class="fw-bold">Role:</td>
+								<td>
+									<span th:if="${user.role == 'ADMIN'}" class="badge bg-danger">ADMIN</span>
+									<span th:if="${user.role == 'USER'}" class="badge bg-primary">USER</span>
+								</td>
+							</tr>
+							<tr>
+								<td class="fw-bold">Trạng thái:</td>
+								<td>
+									<span th:if="${user.isActive}" class="badge bg-success">Hoạt động</span>
+									<span th:if="${!user.isActive}" class="badge bg-secondary">Không hoạt động</span>
+								</td>
+							</tr>
+							<tr>
+								<td class="fw-bold">Ngày tạo:</td>
+								<td th:text="${#temporals.format(user.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</td>
+							</tr>
+							<tr th:if="${user.updatedAt != null}">
+								<td class="fw-bold">Ngày cập nhật:</td>
+								<td th:text="${#temporals.format(user.updatedAt, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</td>
+							</tr>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</section>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<body>
+<section layout:fragment="content">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0">Danh sách Video</h1>
+    <a class="btn btn-primary" th:href="@{/admin/videos/add}">+ Tạo mới</a>
+  </div>
+
+  <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+  <!-- Search Form -->
+  <form class="row g-2 mb-3" method="get" th:action="@{/admin/videos}">
+    <div class="col-sm-3">
+      <input class="form-control" type="text" name="keyword" placeholder="Tìm theo tiêu đề, mô tả..."
+        th:value="${keyword}">
+    </div>
+    <div class="col-sm-3">
+      <select class="form-select" name="categoryId">
+        <option value="">Tất cả danh mục</option>
+        <option th:each="cat : ${categories}" 
+                th:value="${cat.cateId}" 
+                th:text="${cat.cateName}"
+                th:selected="${categoryId != null and categoryId == cat.cateId}"></option>
+      </select>
+    </div>
+    <div class="col-sm-3">
+      <select class="form-select" name="userId">
+        <option value="">Tất cả user</option>
+        <option th:each="user : ${users}" 
+                th:value="${user.userId}" 
+                th:text="${user.fullname != null ? user.fullname : user.username}"
+                th:selected="${userId != null and userId == user.userId}"></option>
+      </select>
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-outline-secondary">Tìm</button>
+    </div>
+    <div class="col-auto">
+      <a class="btn btn-outline-dark" th:href="@{/admin/videos}">Xóa lọc</a>
+    </div>
+  </form>
+
+  <!-- Special Queries -->
+  <div class="mb-3">
+    <a class="btn btn-outline-info btn-sm" th:href="@{/admin/videos/top-views}">Video xem nhiều</a>
+    <a class="btn btn-outline-info btn-sm" th:href="@{/admin/videos/top-likes}">Video like nhiều</a>
+    <a class="btn btn-outline-info btn-sm" th:href="@{/admin/videos/latest}">Video mới nhất</a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead class="table-light">
+      <tr>
+        <th>#</th>
+        <th>Thumbnail</th>
+        <th>Tiêu đề</th>
+        <th>Danh mục</th>
+        <th>User</th>
+        <th>Lượt xem</th>
+        <th>Lượt like</th>
+        <th>Thời lượng</th>
+        <th>Trạng thái</th>
+        <th class="text-end">Thao tác</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:if="${page == null or page.empty}">
+        <td colspan="10" class="text-center text-muted">Không có dữ liệu</td>
+      </tr>
+      <tr th:each="v, stat : ${page.content}">
+        <td th:text="${page.number * page.size + stat.index + 1}">1</td>
+        <td>
+          <img th:if="${v.thumbnail != null and !#strings.isEmpty(v.thumbnail)}"
+               th:src="@{|/uploads/${v.thumbnail}|}" alt="thumbnail" style="width:60px;height:40px;object-fit:cover">
+          <div th:if="${v.thumbnail == null or #strings.isEmpty(v.thumbnail)}" 
+               class="bg-secondary d-flex align-items-center justify-content-center text-white" 
+               style="width:60px;height:40px;">
+            <i class="fas fa-video"></i>
+          </div>
+        </td>
+        <td>
+          <div class="fw-bold" th:text="${v.title}">Title</div>
+          <small class="text-muted" th:text="${#strings.abbreviate(v.description, 50)}">Description</small>
+        </td>
+        <td>
+          <span class="badge bg-primary" th:text="${v.category.cateName}">Category</span>
+        </td>
+        <td th:text="${v.user.fullname != null ? v.user.fullname : v.user.username}">User</td>
+        <td th:text="${v.views}">0</td>
+        <td th:text="${v.likes}">0</td>
+        <td th:text="${v.duration != null ? #temporals.format(#temporals.createTime(0, 0, v.duration), 'mm:ss') : '--'}">--</td>
+        <td>
+          <span th:if="${v.isActive}" class="badge bg-success">Hoạt động</span>
+          <span th:if="${!v.isActive}" class="badge bg-secondary">Không hoạt động</span>
+        </td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-info" th:href="@{|/admin/videos/view/${v.videoId}|}">Xem</a>
+          <a class="btn btn-sm btn-outline-primary" th:href="@{|/admin/videos/edit/${v.videoId}|}">Sửa</a>
+          <form th:action="@{|/admin/videos/toggle-status/${v.videoId}|}" method="post" class="d-inline">
+            <button class="btn btn-sm" 
+                    th:class="${v.isActive} ? 'btn-outline-warning' : 'btn-outline-success'"
+                    th:text="${v.isActive} ? 'Vô hiệu' : 'Kích hoạt'"
+                    type="submit"></button>
+          </form>
+          <form th:action="@{|/admin/videos/delete/${v.videoId}|}" method="post" class="d-inline"
+                onsubmit="return confirm('Xóa video này?');">
+            <button class="btn btn-sm btn-outline-danger" type="submit">Xóa</button>
+          </form>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Phân trang -->
+  <nav th:if="${page != null and page.totalPages > 1}" aria-label="Pagination">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+        <a class="page-link"
+           th:href="@{/admin/videos(page=${page.number-1},size=${page.size},keyword=${keyword},categoryId=${categoryId},userId=${userId})}">&laquo;</a>
+      </li>
+      <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages-1)}"
+          th:classappend="${i}==${page.number}? 'active'">
+        <a class="page-link" th:text="${i+1}"
+           th:href="@{/admin/videos(page=${i},size=${page.size},keyword=${keyword},categoryId=${categoryId},userId=${userId})}">1</a>
+      </li>
+      <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+        <a class="page-link"
+           th:href="@{/admin/videos(page=${page.number+1},size=${page.size},keyword=${keyword},categoryId=${categoryId},userId=${userId})}">&raquo;</a>
+      </li>
+    </ul>
+  </nav>
+
+</section>
+</body>
+</html>

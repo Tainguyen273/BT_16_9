@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/main}">
+<body>
+	<section layout:fragment="content">
+
+		<h1 class="h4 mb-3"
+			th:text="${user.userId} != null ? 'Cập nhật User' : 'Tạo mới User'">Form</h1>
+		
+		<div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+		
+		<div th:if="${#fields.hasErrors()}">
+			<div class="alert alert-danger">Vui lòng kiểm tra lại các
+				trường bắt buộc.</div>
+		</div>
+
+		<form th:action="${user.userId} != null ? @{/admin/users/edit} : @{/admin/users/add}" th:object="${user}"
+			method="post" class="row g-3">
+			<input type="hidden" th:if="${user.userId}" th:field="*{userId}" />
+
+			<div class="col-md-6">
+				<label class="form-label">Username *</label> 
+				<input class="form-control"
+					th:field="*{username}" required maxlength="50" />
+				<div class="text-danger" th:if="${#fields.hasErrors('username')}"
+					th:errors="*{username}">Error</div>
+			</div>
+
+			<div class="col-md-6">
+				<label class="form-label">Email *</label> 
+				<input class="form-control" type="email"
+					th:field="*{email}" required maxlength="100" />
+				<div class="text-danger" th:if="${#fields.hasErrors('email')}"
+					th:errors="*{email}">Error</div>
+			</div>
+
+			<div class="col-md-6">
+				<label class="form-label">Password *</label> 
+				<input class="form-control" type="password"
+					th:field="*{password}" required maxlength="255" />
+				<div class="text-danger" th:if="${#fields.hasErrors('password')}"
+					th:errors="*{password}">Error</div>
+			</div>
+
+			<div class="col-md-6">
+				<label class="form-label">Họ tên</label> 
+				<input class="form-control"
+					th:field="*{fullname}" maxlength="100" />
+				<div class="text-danger" th:if="${#fields.hasErrors('fullname')}"
+					th:errors="*{fullname}">Error</div>
+			</div>
+
+			<div class="col-md-6">
+				<label class="form-label">Số điện thoại</label> 
+				<input class="form-control"
+					th:field="*{phone}" maxlength="20" />
+				<div class="text-danger" th:if="${#fields.hasErrors('phone')}"
+					th:errors="*{phone}">Error</div>
+			</div>
+
+			<div class="col-md-6">
+				<label class="form-label">Avatar</label> 
+				<input class="form-control"
+					th:field="*{avatar}" maxlength="255" placeholder="vd: avatar.jpg" />
+				<div class="form-text">Tên file avatar (upload vào /static/uploads)</div>
+			</div>
+
+			<div class="col-md-6">
+				<label class="form-label">Role *</label> 
+				<select class="form-select" th:field="*{role}" required>
+					<option value="USER">USER</option>
+					<option value="ADMIN">ADMIN</option>
+				</select>
+				<div class="text-danger" th:if="${#fields.hasErrors('role')}"
+					th:errors="*{role}">Error</div>
+			</div>
+
+			<div class="col-md-6">
+				<label class="form-label">Trạng thái</label> 
+				<select class="form-select" th:field="*{isActive}">
+					<option value="true">Hoạt động</option>
+					<option value="false">Không hoạt động</option>
+				</select>
+			</div>
+
+			<div class="col-12 d-flex gap-2">
+				<button class="btn btn-primary" type="submit">Lưu</button>
+				<a class="btn btn-outline-secondary" th:href="@{/admin/users}">Hủy</a>
+			</div>
+		</form>
+
+	</section>
+</body>
+</html>

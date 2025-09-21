@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<body>
+<section layout:fragment="content">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0">Danh sách User</h1>
+    <a class="btn btn-primary" th:href="@{/admin/users/add}">+ Tạo mới</a>
+  </div>
+
+  <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+  <!-- Search Form -->
+  <form class="row g-2 mb-3" method="get" th:action="@{/admin/users}">
+    <div class="col-sm-4">
+      <input class="form-control" type="text" name="keyword" placeholder="Tìm theo tên, username, email..."
+        th:value="${keyword}">
+    </div>
+    <div class="col-sm-3">
+      <select class="form-select" name="role">
+        <option value="">Tất cả role</option>
+        <option value="USER" th:selected="${role == 'USER'}">USER</option>
+        <option value="ADMIN" th:selected="${role == 'ADMIN'}">ADMIN</option>
+      </select>
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-outline-secondary">Tìm</button>
+    </div>
+    <div class="col-auto">
+      <a class="btn btn-outline-dark" th:href="@{/admin/users}">Xóa lọc</a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead class="table-light">
+      <tr>
+        <th>#</th>
+        <th>Avatar</th>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Họ tên</th>
+        <th>Phone</th>
+        <th>Role</th>
+        <th>Trạng thái</th>
+        <th class="text-end">Thao tác</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:if="${page == null or page.empty}">
+        <td colspan="9" class="text-center text-muted">Không có dữ liệu</td>
+      </tr>
+      <tr th:each="u, stat : ${page.content}">
+        <td th:text="${page.number * page.size + stat.index + 1}">1</td>
+        <td>
+          <img th:if="${u.avatar != null and !#strings.isEmpty(u.avatar)}"
+               th:src="@{|/uploads/${u.avatar}|}" alt="avatar" class="rounded-circle" style="width:40px;height:40px;object-fit:cover">
+          <div th:if="${u.avatar == null or #strings.isEmpty(u.avatar)}" 
+               class="bg-secondary rounded-circle d-flex align-items-center justify-content-center text-white" 
+               style="width:40px;height:40px;">
+            <i class="fas fa-user"></i>
+          </div>
+        </td>
+        <td th:text="${u.username}">username</td>
+        <td th:text="${u.email}">email</td>
+        <td th:text="${u.fullname}">Full name</td>
+        <td th:text="${u.phone}">Phone</td>
+        <td>
+          <span th:if="${u.role == 'ADMIN'}" class="badge bg-danger">ADMIN</span>
+          <span th:if="${u.role == 'USER'}" class="badge bg-primary">USER</span>
+        </td>
+        <td>
+          <span th:if="${u.isActive}" class="badge bg-success">Hoạt động</span>
+          <span th:if="${!u.isActive}" class="badge bg-secondary">Không hoạt động</span>
+        </td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-info" th:href="@{|/admin/users/view/${u.userId}|}">Xem</a>
+          <a class="btn btn-sm btn-outline-primary" th:href="@{|/admin/users/edit/${u.userId}|}">Sửa</a>
+          <form th:action="@{|/admin/users/toggle-status/${u.userId}|}" method="post" class="d-inline">
+            <button class="btn btn-sm" 
+                    th:class="${u.isActive} ? 'btn-outline-warning' : 'btn-outline-success'"
+                    th:text="${u.isActive} ? 'Vô hiệu' : 'Kích hoạt'"
+                    type="submit"></button>
+          </form>
+          <form th:action="@{|/admin/users/delete/${u.userId}|}" method="post" class="d-inline"
+                onsubmit="return confirm('Xóa user này?');">
+            <button class="btn btn-sm btn-outline-danger" type="submit">Xóa</button>
+          </form>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Phân trang -->
+  <nav th:if="${page != null and page.totalPages > 1}" aria-label="Pagination">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+        <a class="page-link"
+           th:href="@{/admin/users(page=${page.number-1},size=${page.size},keyword=${keyword},role=${role})}">&laquo;</a>
+      </li>
+      <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages-1)}"
+          th:classappend="${i}==${page.number}? 'active'">
+        <a class="page-link" th:text="${i+1}"
+           th:href="@{/admin/users(page=${i},size=${page.size},keyword=${keyword},role=${role})}">1</a>
+      </li>
+      <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+        <a class="page-link"
+           th:href="@{/admin/users(page=${page.number+1},size=${page.size},keyword=${keyword},role=${role})}">&raquo;</a>
+      </li>
+    </ul>
+  </nav>
+
+</section>
+</body>
+</html>

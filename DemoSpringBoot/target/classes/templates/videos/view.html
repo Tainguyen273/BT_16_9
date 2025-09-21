@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/main}">
+<body>
+	<section layout:fragment="content">
+
+		<div class="d-flex justify-content-between align-items-center mb-3">
+			<h1 class="h4 m-0">Chi tiết Video</h1>
+			<div>
+				<a class="btn btn-outline-primary" th:href="@{|/admin/videos/edit/${video.videoId}|}">Sửa</a>
+				<a class="btn btn-outline-secondary" th:href="@{/admin/videos}">Quay lại</a>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-md-8">
+				<div class="card">
+					<div class="card-body">
+						<h3 th:text="${video.title}">Video Title</h3>
+						<div class="mb-3">
+							<span class="badge bg-primary me-2" th:text="${video.category.cateName}">Category</span>
+							<span th:if="${video.isActive}" class="badge bg-success">Hoạt động</span>
+							<span th:if="${!video.isActive}" class="badge bg-secondary">Không hoạt động</span>
+						</div>
+						
+						<div class="mb-3" th:if="${video.description != null and !#strings.isEmpty(video.description)}">
+							<h5>Mô tả:</h5>
+							<p th:text="${video.description}">Description</p>
+						</div>
+
+						<div class="mb-3" th:if="${video.videoUrl != null and !#strings.isEmpty(video.videoUrl)}">
+							<h5>Video:</h5>
+							<video controls style="width: 100%; max-width: 600px;">
+								<source th:src="${video.videoUrl}" type="video/mp4">
+								Trình duyệt không hỗ trợ video.
+							</video>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4">
+				<div class="card">
+					<div class="card-header">
+						<h5 class="mb-0">Thông tin chi tiết</h5>
+					</div>
+					<div class="card-body">
+						<table class="table table-borderless">
+							<tr>
+								<td class="fw-bold" style="width: 100px;">Video ID:</td>
+								<td th:text="${video.videoId}">1</td>
+							</tr>
+							<tr>
+								<td class="fw-bold">Danh mục:</td>
+								<td th:text="${video.category.cateName}">Category</td>
+							</tr>
+							<tr>
+								<td class="fw-bold">User:</td>
+								<td th:text="${video.user.fullname != null ? video.user.fullname : video.user.username}">User</td>
+							</tr>
+							<tr>
+								<td class="fw-bold">Lượt xem:</td>
+								<td th:text="${video.views}">0</td>
+							</tr>
+							<tr>
+								<td class="fw-bold">Lượt like:</td>
+								<td th:text="${video.likes}">0</td>
+							</tr>
+							<tr th:if="${video.duration != null}">
+								<td class="fw-bold">Thời lượng:</td>
+								<td th:text="${#temporals.format(#temporals.createTime(0, 0, video.duration), 'mm:ss')}">--</td>
+							</tr>
+							<tr>
+								<td class="fw-bold">Trạng thái:</td>
+								<td>
+									<span th:if="${video.isActive}" class="badge bg-success">Hoạt động</span>
+									<span th:if="${!video.isActive}" class="badge bg-secondary">Không hoạt động</span>
+								</td>
+							</tr>
+							<tr>
+								<td class="fw-bold">Ngày tạo:</td>
+								<td th:text="${#temporals.format(video.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</td>
+							</tr>
+							<tr th:if="${video.updatedAt != null}">
+								<td class="fw-bold">Ngày cập nhật:</td>
+								<td th:text="${#temporals.format(video.updatedAt, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</td>
+							</tr>
+						</table>
+					</div>
+				</div>
+
+				<div class="card mt-3" th:if="${video.thumbnail != null and !#strings.isEmpty(video.thumbnail)}">
+					<div class="card-header">
+						<h5 class="mb-0">Thumbnail</h5>
+					</div>
+					<div class="card-body text-center">
+						<img th:src="@{|/uploads/${video.thumbnail}|}" alt="thumbnail" class="img-fluid">
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</section>
+</body>
+</html>

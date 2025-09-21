@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/main}">
+<body>
+	<section layout:fragment="content">
+
+		<h1 class="h4 mb-3"
+			th:text="${video.videoId} != null ? 'Cập nhật Video' : 'Tạo mới Video'">Form</h1>
+		
+		<div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+		
+		<div th:if="${#fields.hasErrors()}">
+			<div class="alert alert-danger">Vui lòng kiểm tra lại các
+				trường bắt buộc.</div>
+		</div>
+
+		<form th:action="${video.videoId} != null ? @{/admin/videos/edit} : @{/admin/videos/add}" th:object="${video}"
+			method="post" class="row g-3">
+			<input type="hidden" th:if="${video.videoId}" th:field="*{videoId}" />
+
+			<div class="col-12">
+				<label class="form-label">Tiêu đề *</label> 
+				<input class="form-control"
+					th:field="*{title}" required maxlength="255" />
+				<div class="text-danger" th:if="${#fields.hasErrors('title')}"
+					th:errors="*{title}">Error</div>
+			</div>
+
+			<div class="col-12">
+				<label class="form-label">Mô tả</label> 
+				<textarea class="form-control" rows="4"
+					th:field="*{description}" maxlength="1000"></textarea>
+				<div class="text-danger" th:if="${#fields.hasErrors('description')}"
+					th:errors="*{description}">Error</div>
+			</div>
+
+			<div class="col-md-6">
+				<label class="form-label">URL Video *</label> 
+				<input class="form-control"
+					th:field="*{videoUrl}" required maxlength="500" placeholder="https://example.com/video.mp4" />
+				<div class="text-danger" th:if="${#fields.hasErrors('videoUrl')}"
+					th:errors="*{videoUrl}">Error</div>
+			</div>
+
+			<div class="col-md-6">
+				<label class="form-label">Thumbnail</label> 
+				<input class="form-control"
+					th:field="*{thumbnail}" maxlength="255" placeholder="vd: thumbnail.jpg" />
+				<div class="form-text">Tên file thumbnail (upload vào /static/uploads)</div>
+			</div>
+
+			<div class="col-md-4">
+				<label class="form-label">Danh mục *</label> 
+				<select class="form-select" th:field="*{category.cateId}" required>
+					<option value="">Chọn danh mục</option>
+					<option th:each="cat : ${categories}" 
+							th:value="${cat.cateId}" 
+							th:text="${cat.cateName}"></option>
+				</select>
+				<div class="text-danger" th:if="${#fields.hasErrors('category')}"
+					th:errors="*{category}">Error</div>
+			</div>
+
+			<div class="col-md-4">
+				<label class="form-label">User *</label> 
+				<select class="form-select" th:field="*{user.userId}" required>
+					<option value="">Chọn user</option>
+					<option th:each="user : ${users}" 
+							th:value="${user.userId}" 
+							th:text="${user.fullname != null ? user.fullname : user.username}"></option>
+				</select>
+				<div class="text-danger" th:if="${#fields.hasErrors('user')}"
+					th:errors="*{user}">Error</div>
+			</div>
+
+			<div class="col-md-4">
+				<label class="form-label">Thời lượng (giây)</label> 
+				<input class="form-control" type="number"
+					th:field="*{duration}" min="0" placeholder="120" />
+				<div class="text-danger" th:if="${#fields.hasErrors('duration')}"
+					th:errors="*{duration}">Error</div>
+			</div>
+
+			<div class="col-md-4">
+				<label class="form-label">Lượt xem</label> 
+				<input class="form-control" type="number"
+					th:field="*{views}" min="0" placeholder="0" />
+			</div>
+
+			<div class="col-md-4">
+				<label class="form-label">Lượt like</label> 
+				<input class="form-control" type="number"
+					th:field="*{likes}" min="0" placeholder="0" />
+			</div>
+
+			<div class="col-md-4">
+				<label class="form-label">Trạng thái</label> 
+				<select class="form-select" th:field="*{isActive}">
+					<option value="true">Hoạt động</option>
+					<option value="false">Không hoạt động</option>
+				</select>
+			</div>
+
+			<div class="col-12 d-flex gap-2">
+				<button class="btn btn-primary" type="submit">Lưu</button>
+				<a class="btn btn-outline-secondary" th:href="@{/admin/videos}">Hủy</a>
+			</div>
+		</form>
+
+	</section>
+</body>
+</html>
